@@ -1,49 +1,50 @@
 import java.awt.*;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.*;
 
 public class TankClient extends Frame {
-    public static final int GAME_WIDTH = 800;
-    public static final int GAME_HEIGHT = 600;
-
     int x = 50, y = 50;
-    Image offScreenImage = null;
+    boolean left, up, right, down;
 
     public TankClient() {
-        this.setTitle("TankWar v0.5 - Refactor constants");
-        this.setSize(GAME_WIDTH, GAME_HEIGHT);
+        this.setTitle("TankWar v0.6 - Keyboard control");
+        this.setSize(400, 300);
         this.setLocation(200, 200);
         this.setResizable(false);
-        this.addWindowListener(new WindowAdapter() {
-            public void windowClosing(WindowEvent e) { System.exit(0); }
+        this.addWindowListener(new WindowAdapter() { public void windowClosing(WindowEvent e) { System.exit(0); }});
+        this.addKeyListener(new KeyAdapter() {
+            public void keyPressed(KeyEvent e) {
+                switch (e.getKeyCode()) {
+                    case KeyEvent.VK_LEFT: left=true; break;
+                    case KeyEvent.VK_UP: up=true; break;
+                    case KeyEvent.VK_RIGHT: right=true; break;
+                    case KeyEvent.VK_DOWN: down=true; break;
+                }
+            }
+            public void keyReleased(KeyEvent e) {
+                switch (e.getKeyCode()) {
+                    case KeyEvent.VK_LEFT: left=false; break;
+                    case KeyEvent.VK_UP: up=false; break;
+                    case KeyEvent.VK_RIGHT: right=false; break;
+                    case KeyEvent.VK_DOWN: down=false; break;
+                }
+            }
         });
 
         new Thread(() -> {
             while (true) {
-                x += 5;
-                if (x > GAME_WIDTH) x = 0;
+                if (left) x -= 5;
+                if (right) x += 5;
+                if (up) y -= 5;
+                if (down) y += 5;
                 repaint();
-                try { Thread.sleep(100); } catch (InterruptedException ignored) {}
+                try { Thread.sleep(50); } catch (InterruptedException ignored) {}
             }
         }).start();
     }
 
-    public void update(Graphics g) {
-        if (offScreenImage == null) offScreenImage = this.createImage(GAME_WIDTH, GAME_HEIGHT);
-        Graphics gOff = offScreenImage.getGraphics();
-        Color c = gOff.getColor();
-        gOff.setColor(Color.GREEN);
-        gOff.fillRect(0,0,GAME_WIDTH,GAME_HEIGHT);
-        gOff.setColor(c);
-        paint(gOff);
-        g.drawImage(offScreenImage, 0,0, null);
-    }
-
     public void paint(Graphics g) {
-        Color c = g.getColor();
         g.setColor(Color.RED);
-        g.fillOval(x, y, 30, 30);
-        g.setColor(c);
+        g.fillOval(x,y,30,30);
     }
 
     public static void main(String[] args) {
